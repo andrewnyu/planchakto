@@ -1,5 +1,6 @@
 """HTTP boundary for staged planning. No model response mutates accepted state."""
 from typing import Literal
+import os
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse,Response
 from pydantic import Field
@@ -31,6 +32,11 @@ class AgentRequest(Model):
 
 def router(store):
     r=APIRouter(prefix='/api/planning')
+    @r.get('/maps-config')
+    def maps_config():
+        # This is deliberately a public, referrer-restricted browser key, never a server credential.
+        key=os.getenv('GOOGLE_MAPS_BROWSER_API_KEY','').strip() or os.getenv('GOOGLE_MAPS_API_KEY','').strip()
+        return JSONResponse({'api_key':key or None},headers={'Cache-Control':'no-store'})
     @r.post('/sessions')
     def create(req:Create):return w.create(store(),req.template,req.brief)
     @r.get('/sessions/latest')

@@ -1,13 +1,13 @@
-# BuildGraph
+# Autoplan
 <!-- impeccable:product-schema 1 -->
 ## Platform
 web
 ## Stack
 User-specified React/TypeScript, Three.js, Python/FastAPI, Pydantic, NumPy/SciPy, Shapely, OR-Tools, server-side Gemini, local persistence and Google Cloud adapters.
 ## Users
-Small Philippine architectural and engineering teams exploring one-floor building concepts and iterating a modest single-storey coordinated building.
+Philippine teams preparing preliminary solar projects. The repository also retains its earlier building-planning tools for small architectural and engineering teams.
 ## Product Purpose
-Let an architectural design agent develop programme, site strategy and detailed spatial layouts, with explicit user acceptance before engineering inputs, deterministic screens, specialist review and traceable review outputs. Supported coordinated-building edits also remain available in the template workspace.
+The current pilot direction is solar planning. Site location search supports finding a project; a map pin supplies no roof geometry, structural suitability, irradiation or energy calculation. The existing building-planning workflow remains available while the solar product evolves: programme, site strategy and detailed spatial layouts, explicit acceptance, supplied engineering inputs, deterministic screens and traceable review outputs.
 ## Operating Context
 Desktop engineering workspace; review at intermediate stages; synthetic projects available without credentials.
 ## Constraints

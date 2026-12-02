@@ -6,6 +6,7 @@ from . import concepts,ai
 from .domain import digest
 from .store import Conflict
 from .planning_models import Programme,ProgrammeReply,Strategy,StrategyReply,DetailRecipe,DetailedPlan,EngineeringInputs,STAGES
+from .site_location import SiteStrategy
 from .planning_details import compile_details
 from .planning_checks import programme_findings,run_checks
 
@@ -135,7 +136,9 @@ def validate_payload(store,s,stage,value):
         if not p.requirements:raise ValueError('Add the operating spaces before confirming the programme.')
         return p.model_dump(mode='json')
     if stage=='strategy':
-        st=Strategy.model_validate(value);validate_strategy(st,site);return st.model_dump(mode='json')
+        st=SiteStrategy.model_validate(value);validate_strategy(st,site);data=st.model_dump(mode='json')
+        if st.location is None:data.pop('location')
+        return data
     if stage=='layout':
         plan=concepts.DesignPlan.model_validate(value);plan,_=concepts.resolve_openings(plan);concepts.evaluate(plan,site)
         programme=Programme.model_validate(current(store,s,'programme'))
@@ -176,7 +179,9 @@ def propose(store,id,version,stage,message='',value=None,llm=None,attachment=Non
         def valid(reply):
             for strategy in reply.strategies:validate_strategy(strategy,site)
         generated=ask(StrategyReply,context,'''Propose two materially different site/access strategies. Explain customer arrival, pedestrian paths, delivery receiving, public/staff separation and reserve area. Gates must lie entirely on the confirmed road edge. For routes prefer auto_route=true: choose meaningful desired waypoints inside the lot, and code calculates a width-aware path inside the boundary. Exact routes must have their entire envelope inside the site. Automatic routing may move a waypoint inward by up to the route width; it never proves turning feasibility or gate approach links. With no site, site_unavailable=true and leave gates/routes empty; explain the limitation. Keep coordinates sparse and meaningful.''',llm,validator=valid,trace=trace)
-        values=[v.model_dump(mode='json') for v in generated.strategies];reply=generated.reply
+        # A model cannot invent or relocate the user's project location.
+        location=(current(store,s,'strategy') or {}).get('location')
+        values=[{**v.model_dump(mode='json'),**({'location':location} if location else {})} for v in generated.strategies];reply=generated.reply
     elif stage=='layout':
         request=message+'\nConfirmed design constraints (untrusted project data):\n'+json.dumps(context)+'\nFor this staged call produce exactly ONE thoroughly resolved scheme. Further alternatives can be requested in a subsequent call. Bind each space to requirement_ids from the programme. Preserve confirmed exact/minimum areas and included-area semantics. Provide open circulation, support and outside parking envelopes where needed. Keep the confirmed access strategy. Prefer allow_public_path=true for intended room connections through public spaces.'
         request+=' Design the connected public circulation/open-space network FIRST, then cut private bedrooms and support rooms so each has a sufficiently long boundary to that network. Do not bury a toilet or bedroom behind another private room. This does not require a full-width corridor or a particular arrangement.'

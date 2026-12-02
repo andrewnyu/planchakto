@@ -4,7 +4,7 @@ Shared context for every coding agent on this repo: Codex, Claude Code, and anyt
 
 ## What this is
 
-**Planchakto** ("plan + tsakto", exactly right) is a building planning tool and checker for small Philippine architecture and engineering teams. In code and in the UI it is called **BuildGraph**. It is our entry for the **Google Cloud AI Builder Cup 2026**: a hackathon prototype for preliminary planning, not a certification tool.
+**Autoplan** is the current product name and its pilot is focused on solar planning (user direction, 2026-12-02). This repository retains the earlier **Planchakto / BuildGraph** building-planning implementation and internal identifiers; do not assume the solar product migration is complete. It began as our entry for the **Google Cloud AI Builder Cup 2026**: a hackathon prototype for preliminary planning, not a certification tool.
 
 Hackathon constraints that shape technical choices:
 - **Gemini must be the AI in the submission.** OpenRouter exists for local development only; nothing in the deployed path may depend on it. Judging gives 40% to technical merit and meaningful Gen AI use, so visible, grounded Gemini use matters.
@@ -167,6 +167,14 @@ npm test --prefix frontend
 | Owner | Scope | Files | State |
 |---|---|---|---|
 | — | No active work | — | — |
+
+## Autoplan site location (2026-12-02, local)
+
+- Current user direction: **Autoplan**, focused on solar. The planning header/browser title and `PRODUCT.md` reflect this; the broader building-planning implementation and historical internal names remain. This is not a completed solar-only product migration.
+- Site & access now has a Google Maps location picker (`SiteLocationPicker.tsx`, `googleMaps.ts`, `siteLocation.css`): Philippine place search, hybrid/road views, user pin placement and coordinate entry. Explicit map height, resize handling and imagery loading/error states avoid unexplained blank map space. Missing Maps credentials still allow manual coordinates.
+- `/api/planning/maps-config` returns only the intentionally public restricted browser key, without caching: `GOOGLE_MAPS_BROWSER_API_KEY`, falling back to `GOOGLE_MAPS_API_KEY`. The key must be restricted to actual website origins and Maps JavaScript API + Places API (New). Root `.env` stays private; no key is baked into frontend assets. Cloud Run needs its own runtime setting when deployment is requested.
+- `backend/site_location.py` extends the user-editable strategy outside the frozen checker models. Google selections save only Place IDs; provider addresses/coordinates are resolved live. User pins/entered coordinates carry user provenance. Location edits use the existing immutable candidate, confirmation, CAS and undo/redo gates. AI cannot supply new locations, and generated strategies retain the accepted location deterministically. Geographic location is never converted to a site/roof polygon or solar/engineering input.
+- Verified: 389 backend tests, 9 frontend tests and TypeScript/Vite build pass. Live browser checks exercised initial satellite imagery, SM City Bacolod search, isolated candidate save/reopen, desktop/mobile rendering and missing-key coordinate fallback. The application image has not been deployed. The isolated Maps source change passes 372 backend tests plus the same frontend tests/build. Maps source changes are independent of older local planning-agent edits; runtime-key provisioning is separate from image deployment. Deployment commands update named environment values and preserve separately provisioned Maps keys. See [docs/GOOGLE_MAPS.md](docs/GOOGLE_MAPS.md).
 
 ## Planning update (2026-11-21)
 
